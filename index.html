@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ápex Whey</title>
+<style>
+:root{
+  --bg:#070a0c; --bg2:#0d1317; --ink:#eef4f3; --muted:#86928f;
+  --lime:#c6f24e; --ice:#52d6c4; --line:#1a2328; --max:1120px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);overflow-x:hidden;
+  font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',sans-serif;
+  -webkit-font-smoothing:antialiased;line-height:1.5}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.mono{font-variant-numeric:tabular-nums}
+
+header{position:fixed;inset:0 0 auto 0;z-index:50;background:linear-gradient(var(--bg),transparent)}
+.nav{display:flex;justify-content:space-between;align-items:center;max-width:var(--max);
+  margin:0 auto;padding:18px 24px;font-size:14px}
+.brand{font-weight:800;letter-spacing:4px;font-size:16px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--lime);display:inline-block;
+  box-shadow:0 0 12px var(--lime);margin-left:4px}
+.nav .menu{display:flex;gap:26px;color:var(--muted)}
+.nav .menu a{color:inherit;text-decoration:none}.nav .menu a:hover{color:var(--ink)}
+.navbtn{background:var(--lime);color:#071015;padding:9px 18px;border-radius:999px;font-weight:700}
+.navlink{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;font-family:inherit}
+.navlink:hover{color:var(--ink)}
+@media(max-width:620px){.nav .menu a:not(.navbtn),.nav .menu #authSlot{display:none}}
+
+/* login discreto (modal) */
+.modal-bg{position:fixed;inset:0;background:rgba(3,5,7,.7);backdrop-filter:blur(3px);z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-bg.open{display:flex}
+.modal{width:100%;max-width:360px;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:26px;position:relative}
+.modal .x{position:absolute;top:14px;right:16px;background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer}
+.modal .tabs{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:20px}
+.modal .tabs button{flex:1;background:none;border:none;color:var(--muted);padding:9px;border-radius:9px;cursor:pointer;font-weight:600;font-family:inherit;font-size:14px}
+.modal .tabs button.on{background:var(--lime);color:#071015}
+.modal h3{font-size:20px;margin-bottom:4px}
+.modal label{font-size:12px;color:var(--muted);display:block;margin-top:14px}
+.modal input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 12px;margin-top:5px;font-size:15px;font-family:inherit}
+.modal input:focus{outline:none;border-color:var(--lime)}
+.modal .go{width:100%;background:var(--lime);color:#071015;border:none;border-radius:999px;padding:12px;font-weight:800;cursor:pointer;margin-top:18px;font-size:15px}
+.modal .merr{color:#ff6b6b;font-size:12px;min-height:15px;margin-top:8px}
+/* carrinho */
+.cart-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;display:none}
+.cart-ov.open{display:block}
+.cart{position:fixed;top:0;right:0;height:100%;width:min(360px,90vw);background:var(--bg2);border-left:1px solid var(--line);
+  transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);z-index:61;display:flex;flex-direction:column}
+.cart.open{transform:none}
+.cart-h{padding:20px;border-bottom:1px solid var(--line);font-size:17px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.cart-items{flex:1;overflow:auto;padding:8px 20px}
+.cart-item{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.cart-item .qty{display:flex;align-items:center;gap:10px;margin-top:6px}
+.cart-item .qty button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:15px}
+.cart-f{padding:20px;border-top:1px solid var(--line)}
+.cart-row{display:flex;justify-content:space-between;margin-bottom:14px}
+.big{font-size:20px;font-weight:800}
+
+.hero{min-height:100svh;display:grid;place-items:center;position:relative;text-align:center;padding:90px 0 40px}
+.ghost{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);
+  font-size:clamp(84px,24vw,340px);font-weight:900;letter-spacing:-.05em;color:transparent;
+  -webkit-text-stroke:1px #17232a;white-space:nowrap;z-index:0;pointer-events:none;user-select:none}
+.glow{position:absolute;top:40%;left:50%;width:min(70vw,520px);height:min(70vw,520px);
+  transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(198,242,78,.12),transparent 62%);z-index:0}
+.prod{position:relative;z-index:2;will-change:transform}
+#jar3d{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+#jar3d canvas{width:100%!important;height:100%!important;display:block}
+/* véu pra deixar o texto nítido por cima do pote */
+#veil{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 42%,transparent 0%,rgba(7,10,12,.35) 55%,rgba(7,10,12,.72) 100%)}
+/* conteúdo acima do pote de fundo */
+.hero,.strip,section.panel,.price,footer{position:relative;z-index:2}
+.prod svg{width:clamp(140px,26vw,220px);height:auto;filter:drop-shadow(0 34px 60px rgba(0,0,0,.6));
+  animation:float 5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-12px) rotate(1.2deg)}}
+@media (prefers-reduced-motion:reduce){.prod svg{animation:none}}
+.hero .tag{position:relative;z-index:3;color:var(--lime);letter-spacing:4px;font-size:12px;
+  text-transform:uppercase;margin-bottom:18px}
+.hero h1{position:relative;z-index:3;font-size:clamp(32px,5.4vw,60px);font-weight:800;
+  letter-spacing:-.02em;margin-top:26px;line-height:1.02}
+.hero .lead{position:relative;z-index:3;color:var(--muted);margin-top:14px;font-size:17px}
+.hero .cta{position:relative;z-index:3;margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;background:var(--lime);color:#071015;padding:14px 30px;border-radius:999px;
+  font-weight:800;text-decoration:none;font-size:15px;transition:transform .15s ease}
+.btn:hover{transform:translateY(-3px)}
+.btn.outline{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.scrollhint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);color:var(--muted);
+  font-size:12px;letter-spacing:2px;z-index:3;animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
+
+/* faixa de números */
+.strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg2)}
+.strip .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:30px 24px;text-align:center}
+.strip b{display:block;font-size:clamp(26px,4vw,38px);font-weight:800;color:var(--lime)}
+.strip span{font-size:12px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+@media(max-width:620px){.strip .wrap{grid-template-columns:repeat(2,1fr);gap:26px}}
+
+section.panel{padding:120px 0;position:relative}
+.big{font-size:clamp(84px,18vw,220px);font-weight:900;letter-spacing:-.05em;line-height:.9}
+.unit{font-size:.22em;vertical-align:super;color:var(--muted);font-weight:700;letter-spacing:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+@media(max-width:800px){.grid2{grid-template-columns:1fr;gap:28px}}
+.kicker{color:var(--lime);letter-spacing:3px;font-size:12px;text-transform:uppercase;margin-bottom:16px}
+.h2{font-size:clamp(28px,4.4vw,46px);font-weight:800;letter-spacing:-.02em;line-height:1.08}
+.muted{color:var(--muted);font-size:17px;margin-top:14px;max-width:44ch}
+
+.comp{margin-top:26px}
+.comp .row{display:flex;justify-content:space-between;align-items:baseline;
+  padding:13px 2px;border-bottom:1px solid var(--line)}
+.comp .row span{color:var(--muted);font-size:15px}
+.comp .row b{color:var(--lime);font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
+.stage{position:relative;display:grid;place-items:center;min-height:360px}
+.chip{position:absolute;background:rgba(255,255,255,.04);border:1px solid var(--line);
+  border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted);backdrop-filter:blur(4px)}
+.chip b{color:var(--ink);display:block;font-size:16px}
+.chip.a{top:8%;left:0}.chip.b{top:44%;right:0}.chip.c{bottom:8%;left:8%}
+
+.flavors .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+@media(max-width:700px){.flavors .cards{grid-template-columns:1fr}}
+.fcard{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--bg2)}
+.sw{width:100%;height:120px;border-radius:12px;margin-bottom:16px}
+.fcard h3{font-size:19px}.fcard p{color:var(--muted);font-size:14px;margin-top:4px}
+
+.price{text-align:center;padding:130px 0}
+.pricebox{max-width:420px;margin:0 auto;border:1px solid var(--line);border-radius:22px;
+  background:var(--bg2);padding:40px 30px}
+.pricebox .val{font-size:52px;font-weight:900;letter-spacing:-.02em}
+.pricebox .old{color:var(--muted);text-decoration:line-through;margin-left:10px;font-size:20px}
+.pricebox ul{list-style:none;text-align:left;margin:22px 0;color:var(--muted);font-size:15px}
+.pricebox li{padding:7px 0;border-bottom:1px solid var(--line)}
+.pricebox li::before{content:"✓";color:var(--lime);font-weight:800;margin-right:10px}
+
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;text-align:center;padding:34px 24px}
+
+.reveal{opacity:0;transform:translateY(40px);
+  transition:opacity .9s ease,transform .9s cubic-bezier(.16,.8,.2,1)}
+.reveal.show{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}
+@media (prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none;transition:none}
+  .scrollhint{animation:none}.prod{transform:none!important}
+}
+</style>
+</head>
+<body>
+<div id="jar3d"></div>
+<div id="veil"></div>
+<header>
+  <div class="nav">
+    <div class="brand">ÁPEX<span class="dot"></span></div>
+    <nav class="menu">
+      <a href="#formula">Fórmula</a>
+      <a href="#sabores">Sabores</a>
+      <span id="authSlot"><button id="loginLink" class="navlink">Entrar</button></span>
+      <a href="#comprar" id="buyTop" class="navbtn">Comprar</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="ghost" id="ghost">WHEY</div>
+  <div class="glow"></div>
+  <div style="position:relative">
+    <div class="tag reveal show">Ápex · Whey Isolado</div>
+    <h1 class="reveal show d1">Mais proteína.<br>Menos enrolação.</h1>
+    <p class="lead reveal show d2">Whey isolado, 27 g por dose, zero açúcar. Dissolve na hora, sem grumo.</p>
+    <div class="cta reveal show d2">
+      <a href="#comprar" class="btn">Comprar agora</a>
+      <a href="#formula" class="btn outline">Ver a fórmula</a>
+    </div>
+  </div>
+  <div class="scrollhint">ROLAR ↓</div>
+</div>
+
+<!-- faixa -->
+<div class="strip">
+  <div class="wrap">
+    <div><b class="mono"><span data-count="27">0</span>g</b><span>Proteína/dose</span></div>
+    <div><b class="mono"><span data-count="0">0</span>g</b><span>Açúcar</span></div>
+    <div><b class="mono"><span data-count="30">0</span></b><span>Doses/pote</span></div>
+    <div><b class="mono"><span data-count="5">0</span></b><span>Sabores</span></div>
+  </div>
+</div>
+
+<!-- FÓRMULA -->
+<section class="panel" id="formula">
+  <div class="wrap grid2">
+    <div class="reveal"><div class="big mono"><span data-count="27">0</span><span class="unit">g</span></div></div>
+    <div class="reveal d1">
+      <div class="kicker">Composição por dose (30 g)</div>
+      <div class="h2">Puro isolado. Nada de peso morto.</div>
+      <div class="comp">
+        <div class="row reveal"><span>Proteína</span><b>27 g</b></div>
+        <div class="row reveal d1"><span>Carboidrato</span><b>2 g</b></div>
+        <div class="row reveal d2"><span>Gordura</span><b>1 g</b></div>
+        <div class="row reveal d1"><span>BCAA</span><b>5,5 g</b></div>
+        <div class="row reveal d2"><span>Açúcar</span><b>0 g</b></div>
+        <div class="row reveal d1"><span>Calorias</span><b>120 kcal</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABSORÇÃO / chips -->
+<section class="panel" id="absorve" style="background:var(--bg2)">
+  <div class="wrap grid2">
+    <div class="stage reveal">
+      <div class="prod">
+        <svg viewBox="0 0 200 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="100" cy="246" rx="60" ry="9" fill="#000" opacity=".4"/>
+          <path d="M60 60 h80 v16 l-6 150 a14 14 0 0 1 -14 12 H80 a14 14 0 0 1 -14 -12 l-6 -150 Z" fill="url(#pot)" stroke="#2a363c" stroke-width="1.5"/>
+          <path d="M60 60 q40 -16 80 0" stroke="#39464c" stroke-width="2" fill="none"/>
+          <circle cx="100" cy="150" r="26" stroke="var(--lime)" stroke-width="2" fill="none"/>
+          <path d="M88 150 l8 8 l16 -18" stroke="var(--lime)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="chip a"><b>Rápida</b>absorção</div>
+      <div class="chip b"><b>0 grumo</b>bate fácil</div>
+      <div class="chip c"><b>Lab</b>testado</div>
+    </div>
+    <div class="reveal d1">
+      <div class="kicker">Qualidade</div>
+      <div class="h2">Testado em laboratório. Sem surpresa no rótulo.</div>
+      <p class="muted">O que está escrito é o que tem dentro. Cada lote passa por análise antes de chegar em ti.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SABORES -->
+<section class="panel flavors" id="sabores">
+  <div class="wrap">
+    <div class="reveal"><div class="kicker">Cinco sabores</div><div class="h2">Escolhe o teu.</div></div>
+    <div class="cards">
+      <div class="fcard reveal"><div class="sw" style="background:linear-gradient(135deg,#c6f24e,#5f7d12)"></div><h3>Baunilha</h3><p>Clássico, cremoso, combina com tudo.</p><button class="btn outline add" data-add="Baunilha" style="width:100%;margin-top:14px;padding:11px">Adicionar</button></div>
+      <div class="fcard reveal d1"><div class="sw" style="background:linear-gradient(135deg,#8a5a2b,#3a2410)"></div><h3>Chocolate</h3><p>Encorpado, sem gosto de remédio.</p><button class="btn outline add" data-add="Chocolate" style="width:100%;margin-top:14px;padding:11px">Adicionar</button></div>
+      <div class="fcard reveal d2"><div class="sw" style="background:linear-gradient(135deg,#e85d7a,#7a2338)"></div><h3>Morango</h3><p>Leve e doce na medida.</p><button class="btn outline add" data-add="Morango" style="width:100%;margin-top:14px;padding:11px">Adicionar</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- PREÇO -->
+<section class="price" id="comprar">
+  <div class="wrap">
+    <div class="kicker reveal">Oferta de lançamento</div>
+    <div class="h2 reveal d1" style="margin-bottom:30px">Começa hoje</div>
+    <div class="pricebox reveal d2">
+      <div><span class="val">R$ 149</span><span class="old">R$ 199</span></div>
+      <ul>
+        <li>Pote de 900 g — 30 doses</li>
+        <li>27 g de proteína por dose</li>
+        <li>Frete grátis acima de R$ 199</li>
+        <li>Troca em 7 dias</li>
+      </ul>
+      <button class="btn add" data-add="Baunilha" style="width:100%">Comprar ÁPEX</button>
+    </div>
+  </div>
+</section>
+
+<footer>ÁPEX Whey · site de exemplo para portfólio · © 2026</footer>
+
+<!-- login discreto -->
+<div class="modal-bg" id="loginBg">
+  <div class="modal">
+    <button class="x" id="mClose">×</button>
+    <div class="tabs"><button id="mTabIn" class="on">Entrar</button><button id="mTabUp">Criar conta</button></div>
+    <h3 id="mTitle">Entrar</h3>
+    <div id="mNameWrap" style="display:none"><label>Nome</label><input id="mName" placeholder="Seu nome"></div>
+    <label>E-mail</label><input id="mEmail" type="email" placeholder="voce@email.com">
+    <label>Senha</label><input id="mPass" type="password" placeholder="mínimo 6 caracteres">
+    <div class="merr" id="mErr"></div>
+    <button class="go" id="mGo">Entrar</button>
+  </div>
+</div>
+
+<!-- carrinho -->
+<div class="cart-ov" id="cartOv"></div>
+<aside class="cart" id="cartEl">
+  <div class="cart-h">Carrinho <button class="navlink" id="cartClose">fechar</button></div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-f">
+    <div class="cart-row"><span style="color:var(--muted)">Total</span><span class="big" id="cartTotal">R$ 0</span></div>
+    <button class="go" id="goCheckout" style="width:100%">Finalizar compra</button>
+  </div>
+</aside>
+
+<!-- checkout / confirmação -->
+<div class="modal-bg" id="coBg">
+  <div class="modal" id="coCard">
+    <button class="x" id="coClose">×</button>
+    <h3>Finalizar pedido</h3>
+    <p style="color:var(--muted);font-size:14px">Dados de entrega.</p>
+    <label>Nome</label><input id="co-name" placeholder="Nome completo">
+    <label>Endereço</label><input id="co-addr" placeholder="Rua, número, bairro">
+    <label>Cidade / CEP</label><input id="co-city" placeholder="Cidade, 00000-000">
+    <div class="cart-row" style="margin-top:18px"><span style="color:var(--muted)">Total</span><span class="big" id="co-total">R$ 0</span></div>
+    <div class="merr" id="coErr"></div>
+    <button class="go" id="placeBtn" style="width:100%">Fazer pedido</button>
+    <p style="color:var(--muted);font-size:12px;text-align:center;margin-top:8px">Amostra: não cobra cartão.</p>
+  </div>
+</div>
+<div class="modal-bg" id="okBg">
+  <div class="modal" style="text-align:center">
+    <div style="width:60px;height:60px;border-radius:50%;border:3px solid var(--lime);display:grid;place-items:center;margin:6px auto 16px;color:var(--lime);font-size:28px">✓</div>
+    <h3>Pedido recebido!</h3>
+    <p id="okMsg" style="color:var(--muted);font-size:14px;margin-top:6px"></p>
+    <button class="go" id="okBtn" style="width:auto;padding:12px 28px;margin-top:18px">Fechar</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var PRICE=149;
+  var store={
+    get:function(k,def){try{var v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;}},
+    set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+  };
+  var users=store.get('apex_users',{}), session=store.get('apex_session',null), cart=store.get('apex_cart',{}), signup=false;
+  var $=function(id){return document.getElementById(id);};
+  var money=function(v){return 'R$ '+v.toLocaleString('pt-BR');};
+  var pendingAdd=null;
+
+  function render(){
+    $('mNameWrap').style.display=signup?'block':'none';
+    $('mTitle').textContent=signup?'Criar conta':'Entrar';
+    $('mGo').textContent=signup?'Criar conta':'Entrar';
+    $('mTabIn').classList.toggle('on',!signup);
+    $('mTabUp').classList.toggle('on',signup);
+    $('mErr').textContent='';
+  }
+  function open(){ $('loginBg').classList.add('open'); render(); }
+  function close(){ $('loginBg').classList.remove('open'); }
+
+  // ---- carrinho ----
+  function cartList(){ return Object.keys(cart).map(function(k){return {name:k,qty:cart[k]};}); }
+  function count(){ return cartList().reduce(function(s,i){return s+i.qty;},0); }
+  function total(){ return count()*PRICE; }
+  function saveCart(){ store.set('apex_cart',cart); }
+  function addToCart(flavor){ cart[flavor]=(cart[flavor]||0)+1; saveCart(); slot(); openCart(); }
+  function openCart(){ renderCart(); $('cartOv').classList.add('open'); $('cartEl').classList.add('open'); }
+  function closeCart(){ $('cartOv').classList.remove('open'); $('cartEl').classList.remove('open'); }
+  function renderCart(){
+    var items=cartList();
+    if(!items.length){ $('cartItems').innerHTML='<p style="color:var(--muted);text-align:center;padding:40px 0">Carrinho vazio.</p>'; }
+    else{
+      $('cartItems').innerHTML=items.map(function(i){
+        return '<div class="cart-item"><div>'+i.name+' <small style="color:var(--muted)">'+money(PRICE)+'</small>'+
+          '<div class="qty"><button data-dec="'+i.name+'">−</button><span>'+i.qty+'</span><button data-inc="'+i.name+'">+</button></div></div>'+
+          '<b>'+money(PRICE*i.qty)+'</b></div>';}).join('');
+      $('cartItems').querySelectorAll('[data-inc]').forEach(function(b){b.onclick=function(){cart[b.dataset.inc]++;saveCart();renderCart();slot();};});
+      $('cartItems').querySelectorAll('[data-dec]').forEach(function(b){b.onclick=function(){var k=b.dataset.dec;cart[k]--;if(cart[k]<=0)delete cart[k];saveCart();renderCart();slot();};});
+    }
+    $('cartTotal').textContent=money(total());
+  }
+
+  function slot(){
+    var s=$('authSlot');
+    var cartBtn='<button id="cartLink" class="navlink">Carrinho ('+count()+')</button>';
+    if(session){ s.innerHTML='<span style="color:var(--muted);font-size:14px">Oi, '+users[session].name+'</span> '+cartBtn+' <button id="logoutLink" class="navlink">Sair</button>';
+      $('logoutLink').onclick=function(){session=null;store.set('apex_session',null);slot();};
+    } else { s.innerHTML='<button id="loginLink" class="navlink">Entrar</button> '+cartBtn; $('loginLink').onclick=open; }
+    $('cartLink').onclick=openCart;
+  }
+
+  // botões Adicionar / Comprar
+  document.querySelectorAll('.add').forEach(function(b){
+    b.addEventListener('click',function(e){
+      e.preventDefault();
+      var flavor=b.dataset.add||'Baunilha';
+      if(!session){ pendingAdd=flavor; signup=false; open(); }
+      else addToCart(flavor);
+    });
+  });
+  // Comprar do topo
+  var buy=$('buyTop');
+  if(buy) buy.addEventListener('click',function(e){
+    e.preventDefault();
+    if(!session){ pendingAdd=null; signup=false; open(); }
+    else openCart();
+  });
+
+  $('cartClose').onclick=closeCart;
+  $('cartOv').onclick=closeCart;
+  $('mClose').onclick=close;
+  $('loginBg').onclick=function(e){ if(e.target===$('loginBg')) close(); };
+  $('mTabIn').onclick=function(){signup=false;render();};
+  $('mTabUp').onclick=function(){signup=true;render();};
+  $('mGo').onclick=function(){
+    var email=$('mEmail').value.trim().toLowerCase(), pass=$('mPass').value, name=$('mName').value.trim();
+    if(!/.+@.+\..+/.test(email)){$('mErr').textContent='E-mail inválido.';return;}
+    if(pass.length<6){$('mErr').textContent='Senha precisa de 6+ caracteres.';return;}
+    if(signup){
+      if(!name){$('mErr').textContent='Diga seu nome.';return;}
+      if(users[email]){$('mErr').textContent='Esse e-mail já tem conta.';return;}
+      users[email]={name:name,pass:pass}; store.set('apex_users',users);
+    }else{
+      if(!users[email]){$('mErr').textContent='Conta não encontrada. Crie uma.';return;}
+      if(users[email].pass!==pass){$('mErr').textContent='Senha errada.';return;}
+    }
+    session=email; store.set('apex_session',session); close(); slot();
+    if(pendingAdd){ addToCart(pendingAdd); pendingAdd=null; }
+  };
+
+  // ---- checkout ----
+  $('goCheckout').onclick=function(){
+    if(!count()) return;
+    closeCart(); $('co-name').value=users[session].name; $('co-total').textContent=money(total()); $('coErr').textContent='';
+    $('coBg').classList.add('open');
+  };
+  $('coClose').onclick=function(){ $('coBg').classList.remove('open'); };
+  $('coBg').onclick=function(e){ if(e.target===$('coBg')) $('coBg').classList.remove('open'); };
+  $('placeBtn').onclick=function(){
+    if(!$('co-name').value.trim()||!$('co-addr').value.trim()||!$('co-city').value.trim()){ $('coErr').textContent='Preencha todos os campos.'; return; }
+    var n=count(), t=total();
+    // guarda o pedido localmente (offline). Depois: enviar ao Supabase.
+    var orders=store.get('apex_orders',[]);
+    orders.push({user:session, items:cart, total:t, when:new Date().toISOString()});
+    store.set('apex_orders',orders);
+    cart={}; saveCart(); slot();
+    $('coBg').classList.remove('open');
+    $('okMsg').textContent='Obrigado, '+users[session].name+'! '+n+' item(ns), total '+money(t)+'.';
+    $('okBg').classList.add('open');
+  };
+  $('okBtn').onclick=function(){ $('okBg').classList.remove('open'); };
+
+  slot();
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(function(){
+  var mount=document.getElementById('jar3d');
+  if(!mount || !window.THREE) return;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W=window.innerWidth, H=window.innerHeight;
+
+  var renderer=new THREE.WebGLRenderer({antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(W,H);
+  mount.appendChild(renderer.domElement);
+
+  var scene=new THREE.Scene();
+  var camera=new THREE.PerspectiveCamera(32, W/H, 0.1, 100);
+  camera.position.set(0,0,11.5);
+
+  scene.add(new THREE.AmbientLight(0xffffff,0.55));
+  var key=new THREE.DirectionalLight(0xffffff,1.15); key.position.set(4,6,5); scene.add(key);
+  var lime=new THREE.PointLight(0xc6f24e,1.4,25); lime.position.set(-4,1,5); scene.add(lime);
+
+  // rótulo desenhado num canvas e enrolado no pote
+  function labelTexture(){
+    var c=document.createElement('canvas'); c.width=1024; c.height=512;
+    var x=c.getContext('2d');
+    x.fillStyle='#0e151a'; x.fillRect(0,0,1024,512);
+    x.fillStyle='#070c0f'; x.fillRect(300,110,424,300);
+    x.textAlign='center';
+    x.fillStyle='#c6f24e'; x.font='900 128px "Segoe UI", Arial, sans-serif'; x.fillText('ÁPEX',512,250);
+    x.fillStyle='#7a8a8f'; x.font='38px monospace'; x.fillText('WHEY ISOLATE',512,308);
+    x.strokeStyle='#52d6c4'; x.lineWidth=3; x.strokeRect(446,348,132,46);
+    x.fillStyle='#52d6c4'; x.font='30px monospace'; x.fillText('900 g',512,380);
+    var t=new THREE.CanvasTexture(c);
+    if('SRGBColorSpace' in THREE) t.colorSpace=THREE.SRGBColorSpace;
+    t.anisotropy=8;
+    return t;
+  }
+
+  var jar=new THREE.Group();
+  var body=new THREE.Mesh(
+    new THREE.CylinderGeometry(1.15,1.15,2.7,96),
+    new THREE.MeshStandardMaterial({map:labelTexture(), metalness:.25, roughness:.55}));
+  // pó dentro do pote (aparece quando a tampa abre)
+  var powder=new THREE.Mesh(
+    new THREE.CircleGeometry(1.08,64),
+    new THREE.MeshStandardMaterial({color:0xf3ecd6, emissive:0x3a3420, emissiveIntensity:.5, roughness:1, metalness:0}));
+  powder.rotation.x=-Math.PI/2; powder.position.y=1.37;
+  // paredinha interna escura pra dar profundidade à abertura
+  var wall=new THREE.Mesh(
+    new THREE.CylinderGeometry(1.08,1.08,0.5,96,1,true),
+    new THREE.MeshStandardMaterial({color:0x090d10, side:THREE.BackSide, roughness:1}));
+  wall.position.y=1.12;
+  // tampa (grupo, pra abrir junto)
+  var lidGroup=new THREE.Group();
+  var topCap=new THREE.Mesh(
+    new THREE.CylinderGeometry(1.2,1.2,0.5,96),
+    new THREE.MeshStandardMaterial({color:0x1b2630, metalness:.5, roughness:.4}));
+  var rim=new THREE.Mesh(
+    new THREE.TorusGeometry(1.16,0.06,16,96),
+    new THREE.MeshStandardMaterial({color:0x2d3a42, metalness:.6, roughness:.4}));
+  rim.rotation.x=Math.PI/2; rim.position.y=-0.24;
+  lidGroup.add(topCap, rim);
+  lidGroup.position.y=1.55;
+  jar.add(body, wall, powder, lidGroup);
+  jar.rotation.x=0.16;
+  scene.add(jar);
+
+  // na seção da composição: rótulo de frente + tampa abre mostrando o pó
+  var LABEL_FRONT = Math.PI;
+  var formula = document.getElementById('formula');
+  function sectionDist(){
+    if(!formula) return 99999;
+    var r = formula.getBoundingClientRect();
+    return (r.top + r.height/2) - window.innerHeight/2; // 0 quando centralizada
+  }
+  function applyScroll(){
+    var dist = sectionDist();
+    jar.rotation.y = LABEL_FRONT + dist*0.0042;          // gira o rótulo pra frente
+    var open = Math.max(0, 1 - Math.abs(dist)/(window.innerHeight*0.5)); // 1 = aberto
+    open = open*open*(3-2*open);                          // suaviza
+    lidGroup.position.y = 1.55 + open*1.5;                // tampa sobe mais, sai da frente
+    lidGroup.position.x = open*0.2;                       // desvia pouco
+    lidGroup.rotation.z = open*0.14;                      // inclina pouco
+    jar.rotation.x = 0.16 + open*0.5;                     // tomba a boca pra câmera: vê dentro
+  }
+
+  var t0=performance.now();
+  function render(now){
+    jar.position.y = Math.sin((now-t0)/1900)*0.16;
+    applyScroll();
+    renderer.render(scene,camera);
+    requestAnimationFrame(render);
+  }
+  if(reduce){
+    jar.position.y=0; applyScroll(); renderer.render(scene,camera);
+    window.addEventListener('scroll',function(){ applyScroll(); renderer.render(scene,camera); },{passive:true});
+  } else requestAnimationFrame(render);
+
+  window.addEventListener('resize',function(){
+    W=window.innerWidth; H=window.innerHeight;
+    camera.aspect=W/H; camera.updateProjectionMatrix(); renderer.setSize(W,H);
+  });
+})();
+</script>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var items=document.querySelectorAll('.reveal:not(.show)');
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target);}});},
+      {threshold:.2, rootMargin:'0px 0px -6% 0px'});
+    items.forEach(function(el){io.observe(el)});
+  } else { items.forEach(function(el){el.classList.add('show')}); }
+
+  function countUp(el){
+    var target=parseInt(el.dataset.count,10), dur=1100, t0=null;
+    if(target===0){el.textContent='0';return;}
+    function step(ts){if(!t0)t0=ts;var p=Math.min((ts-t0)/dur,1);
+      el.textContent=Math.round(target*(0.2+0.8*p*(2-p)));
+      if(p<1)requestAnimationFrame(step);else el.textContent=target;}
+    requestAnimationFrame(step);
+  }
+  var nums=document.querySelectorAll('[data-count]');
+  if(reduce){nums.forEach(function(n){n.textContent=n.dataset.count});}
+  else if('IntersectionObserver' in window){
+    var io2=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting){countUp(e.target);io2.unobserve(e.target);}});},{threshold:.6});
+    nums.forEach(function(n){io2.observe(n)});
+  } else {nums.forEach(function(n){n.textContent=n.dataset.count});}
+
+  if(!reduce){
+    var ghost=document.getElementById('ghost');
+    var prods=document.querySelectorAll('.prod');
+    var ticking=false;
+    function frame(){
+      ticking=false;
+      var y=window.scrollY, vh=window.innerHeight;
+      // palavra do topo
+      if(ghost && y<vh) ghost.style.transform='translate(-50%,-50%) translateY('+(y*-0.12)+'px)';
+      // cada pote gira e desliza conforme passa pela tela
+      prods.forEach(function(el){
+        var r=el.getBoundingClientRect();
+        var center=r.top + r.height/2;
+        var prog=(center/vh - 0.5);        // -0.5 (abaixo) .. +0.5 (acima)
+        if(center > -r.height && center < vh+r.height){
+          var rot=(-prog*14).toFixed(2);   // gira até ~7° pra cada lado
+          var ty=(prog*22).toFixed(1);     // sobe/desce leve
+          el.style.transform='translateY('+ty+'px) rotate('+rot+'deg)';
+        }
+      });
+    }
+    window.addEventListener('scroll',function(){
+      if(!ticking){ticking=true;requestAnimationFrame(frame);}
+    },{passive:true});
+    frame();
+  }
+})();
+</script>
+</body>
+</html>
